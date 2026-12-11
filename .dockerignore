@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+downloads/
+.git/
+*.ps1
+*.bat
+test_downloader.py
