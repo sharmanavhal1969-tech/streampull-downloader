@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamPull — YouTube, Instagram &amp; Facebook Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 17v1.5A2.5 2.5 0 006.5 21h11a2.5 2.5 0 002.5-2.5V17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">StreamPull</span>
+          <span class="brand-tag">MP4 &amp; MP3 Converter</span>
+        </div>
+      </div>
+
+      <button type="button" class="engine-pill" id="engineStatus" title="Extraction backend status (click to configure remote backend URL)">
+        <span class="status-dot" id="engineDot"></span>
+        <span id="engineText">Checking engine...</span>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <section class="hero">
+        <div class="platform-strip" aria-label="Supported platforms">
+          <span class="platform-chip youtube" data-platform="youtube">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+            </svg>
+            YouTube
+          </span>
+          <span class="platform-chip instagram" data-platform="instagram">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5"/>
+              <circle cx="12" cy="12" r="4.5"/>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            Instagram
+          </span>
+          <span class="platform-chip facebook" data-platform="facebook">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H8v3.2h2.7V22h2.8z"/>
+            </svg>
+            Facebook
+          </span>
+        </div>
+
+        <h1>Save social videos in <span class="gradient-text">MP4</span> or <span class="gradient-text-alt">MP3</span></h1>
+        <p class="hero-sub">
+          Paste any public YouTube, Instagram, or Facebook link to preview metadata and export crisp MP4 video or high-bitrate MP3 audio.
+        </p>
+      </section>
+
+      <section class="studio-card" aria-label="Media downloader">
+        <div class="backend-config" id="backendConfig" hidden>
+          <div class="backend-config-head">
+            <strong>Backend API URL</strong>
+            <span class="backend-hint">Required when hosting the frontend separately on Vercel</span>
+          </div>
+          <div class="backend-row">
+            <input
+              id="backendUrlInput"
+              type="url"
+              placeholder="https://your-streampull-backend.onrender.com"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="primary-btn" id="saveBackendBtn">Connect</button>
+            <button type="button" class="ghost-btn" id="resetBackendBtn">Same Origin</button>
+          </div>
+        </div>
+
+        <form id="downloaderForm" class="url-form" novalidate>
+          <div class="input-row">
+            <div class="url-input-wrap" id="urlInputWrap">
+              <span class="detected-badge" id="detectedBadge" hidden></span>
+              <input
+                id="urlInput"
+                type="url"
+                placeholder="Paste a YouTube, Instagram, or Facebook URL..."
+                autocomplete="off"
+                spellcheck="false"
+                required
+              >
+              <div class="input-actions">
+                <button type="button" class="ghost-btn" id="pasteBtn" title="Paste from clipboard">Paste</button>
+                <button type="button" class="ghost-btn" id="clearBtn" title="Clear URL" hidden>Clear</button>
+              </div>
+            </div>
+            <button type="submit" class="primary-btn" id="inspectBtn">
+              <span class="btn-label">Fetch Video</span>
+            </button>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <span class="control-label">Format</span>
+              <div class="segmented" role="radiogroup" aria-label="Output format">
+                <button type="button" class="seg-btn active" data-format="mp4" aria-pressed="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="3"/>
+                    <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/>
+                  </svg>
+                  MP4 Video
+                </button>
+                <button type="button" class="seg-btn" data-format="mp3" aria-pressed="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                  </svg>
+                  MP3 Audio
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="qualitySelect">Quality</label>
+              <select id="qualitySelect" class="select-input"></select>
+            </div>
+
+            <div class="control-group action-end">
+              <button type="button" class="download-btn" id="directDownloadBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round"/>
+                </svg>
+                <span id="downloadBtnText">Download MP4</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="alert-banner" id="errorBanner" role="alert" hidden></div>
+
+        <!-- Preview card populated after Fetch Video -->
+        <div class="preview-card" id="previewCard" hidden>
+          <div class="thumb-wrap">
+            <img id="previewThumb" alt="Video thumbnail" referrerpolicy="no-referrer">
+            <span class="duration-pill" id="previewDuration">0:00</span>
+          </div>
+          <div class="preview-meta">
+            <div class="preview-top">
+              <span class="platform-tag" id="previewPlatform">YouTube</span>
+              <span class="uploader-text" id="previewUploader"></span>
+            </div>
+            <h2 id="previewTitle">Video Title</h2>
+            <div class="resolution-pills" id="resolutionPills"></div>
+          </div>
+        </div>
+
+        <!-- Active download job progress -->
+        <div class="progress-card" id="progressCard" hidden>
+          <div class="progress-header">
+            <div>
+              <span class="progress-state" id="progressState">Queued...</span>
+              <span class="progress-filename" id="progressFilename"></span>
+            </div>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progressStats">Waiting to start...</span>
+            <a id="saveFileLink" class="save-link" hidden>Save File</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-section" id="historySection" hidden>
+        <div class="section-head">
+          <h3>Recent Exports</h3>
+          <button type="button" class="ghost-btn" id="clearHistoryBtn">Clear list</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <section class="features-grid" aria-label="Supported features">
+        <article class="feature-card">
+          <h3>YouTube, Reels &amp; Shorts</h3>
+          <p>Works with standard YouTube videos, Shorts, Instagram Reels &amp; posts, and Facebook / fb.watch videos.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Clean MP4 Merging</h3>
+          <p>Automatically pairs high-resolution video streams with crisp audio via ffmpeg up to 4K/1080p.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Studio MP3 Extraction</h3>
+          <p>Extracts audio tracks straight to 320 kbps, 192 kbps, or 128 kbps MP3 files ready for offline playback.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Only download videos and audio that you own, have permission to save, or are licensed for reuse.
+      </p>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
